@@ -41,7 +41,6 @@ class MainActivity : Activity() {
     private var shownDate: LocalDate? = null
     private var fetching = false
     private var lastTry = 0L
-    private var firstLoad = true
 
     private val tick = object : Runnable {
         override fun run() {
@@ -114,13 +113,7 @@ class MainActivity : Activity() {
     private fun loadApps() {
         io.execute {
             val apps = try { AppRepository.load(this) } catch (e: Exception) { emptyList() }
-            main.post {
-                adapter.submit(apps)
-                if (firstLoad && apps.isNotEmpty()) {
-                    firstLoad = false
-                    grid.post { grid.getChildAt(0)?.requestFocus() }
-                }
-            }
+            main.post { adapter.submit(apps) }
         }
     }
 

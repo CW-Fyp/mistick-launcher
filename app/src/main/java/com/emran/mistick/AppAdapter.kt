@@ -12,6 +12,9 @@ class AppAdapter : RecyclerView.Adapter<AppAdapter.VH>() {
 
     private var items: List<AppEntry> = emptyList()
 
+    /** Fokus remote terus pada app pertama bila Home mula dibuka. */
+    var focusFirst = true
+
     fun submit(list: List<AppEntry>) {
         items = list
         notifyDataSetChanged()
@@ -31,6 +34,10 @@ class AppAdapter : RecyclerView.Adapter<AppAdapter.VH>() {
     override fun onBindViewHolder(h: VH, position: Int) {
         val app = items[position]
         h.label.text = app.label
+        if (position == 0 && focusFirst) {
+            focusFirst = false
+            h.itemView.post { h.itemView.requestFocus() }
+        }
         if (app.banner != null) {
             h.banner.setImageDrawable(app.banner)
             h.banner.visibility = View.VISIBLE
