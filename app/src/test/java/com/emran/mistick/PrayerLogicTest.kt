@@ -52,4 +52,22 @@ class PrayerLogicTest {
         assertEquals("26 Jamadilakhir 1448H", PrayerLogic.hijriText("1448-06-26"))
         assertEquals("", PrayerLogic.hijriText("x"))
     }
+
+    @Test fun zones_valid() {
+        assertEquals("KDH01", Zones.DEFAULT)
+        assertEquals("Kedah", Zones.find(Zones.DEFAULT)!!.state)
+        assertEquals(60, Zones.ALL.size)
+        assertEquals(60, Zones.ALL.map { it.code }.toSet().size)
+    }
+
+    @Test fun backup_waktusolatApp_converted() {
+        val backup = """{"zone":"KDH01","year":2026,"month":"DEC","month_number":12,"prayers":[
+            {"day":1,"hijri":"1448-06-21","imsak":1796075460,"fajr":1796076060,"syuruk":1796080320,"dhuha":1796081940,
+             "dhuhr":1796101800,"asr":1796113860,"maghrib":1796122980,"isha":1796127420}]}"""
+        val days = PrayerLogic.parse(PrayerLogic.fromWaktuSolatApp(backup))
+        assertEquals(1, days.size)
+        assertEquals(LocalDate.of(2026, 12, 1), days[0].date)
+        assertEquals(listOf("06:01", "07:12", "13:10", "16:31", "19:03", "20:17"),
+            days[0].times.map { it.time.toString() })
+    }
 }

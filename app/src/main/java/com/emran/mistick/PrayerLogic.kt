@@ -1,6 +1,9 @@
 package com.emran.mistick
 
+import org.json.JSONArray
 import org.json.JSONObject
+import java.time.Instant
+import java.time.ZoneId
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -51,6 +54,34 @@ object PrayerLogic {
             }
         }
         return out.sortedBy { it.date }
+    }
+
+    private val MYT: ZoneId = ZoneId.of("Asia/Kuala_Lumpur")
+    private val HMS: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss")
+
+    /**
+     * Sandaran: api.waktusolat.app (data JAKIM yang sama, masa dalam Unix timestamp).
+     * Tukar ke format e-Solat supaya cache & [parse] sama.
+     */
+    fun fromWaktuSolatApp(json: String): String {
+        val root = JSONObject(json)
+        val year = root.getInt("year")
+        val month = root.getInt("month_number")
+        val arr = root.getJSONArray("prayers")
+        val out = JSONArray()
+        for (i in 0 until arr.length()) {
+            val o = arr.getJSONObject(i)
+            val d = LocalDate.of(year, month, o.getInt("day"))
+            val row = JSONObject()
+                .put("date", d.format(API_DATE))
+                .put("hijri", o.optString("hijri", ""))
+            for ((key, _, _) in FIELDS) {
+                val t = Instant.ofEpochSecond(o.getLong(key)).atZone(MYT).toLocalTime()
+                row.put(key, t.format(HMS))
+            }
+            out.put(row)
+        }
+        return JSONObject().put("prayerTime", out).put("status", "OK!").toString()
     }
 
     fun dayFor(days: List<PrayerDay>, date: LocalDate): PrayerDay? = days.firstOrNull { it.date == date }

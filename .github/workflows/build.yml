@@ -29,6 +29,12 @@ jobs:
           ./gradlew --no-daemon testDebugUnitTest assembleRelease 2>&1 | tee ci-out/build.log
           cp app/build/outputs/apk/release/app-release.apk ci-out/mistick-launcher.apk
 
+      - name: Semak capaian API waktu solat (dari server GitHub)
+        continue-on-error: true
+        run: |
+          curl -s -m 20 -o /dev/null -w "e-solat: %{http_code}\n" "https://www.e-solat.gov.my/index.php?r=esolatApi/TakwimSolat&period=today&zone=KDH01" | tee -a ci-out/api-check.txt || echo "e-solat: GAGAL" | tee -a ci-out/api-check.txt
+          curl -s -m 20 -o /dev/null -w "waktusolat.app: %{http_code}\n" "https://api.waktusolat.app/v2/solat/KDH01" | tee -a ci-out/api-check.txt || true
+
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -45,8 +51,10 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: |
-            adb shell wm size 1920x1080
+            adb shell wm size 1080x1920
             adb shell wm density 320
+            adb shell setprop persist.sys.timezone Asia/Kuala_Lumpur
+            adb shell settings put system user_rotation 1
             adb install -r ci-out/mistick-launcher.apk
             adb logcat -c
             adb shell am start -n com.emran.mistick/.MainActivity

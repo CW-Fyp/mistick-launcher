@@ -1,6 +1,7 @@
 package com.emran.mistick
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -34,6 +35,7 @@ class MainActivity : Activity() {
     private lateinit var hijri: TextView
     private lateinit var nextText: TextView
     private lateinit var prayerRow: LinearLayout
+    private lateinit var zoneChip: TextView
 
     private var days: List<PrayerDay> = emptyList()
     private var shownDate: LocalDate? = null
@@ -64,6 +66,9 @@ class MainActivity : Activity() {
         nextText = findViewById(R.id.next_prayer)
         prayerRow = findViewById(R.id.prayer_row)
         grid = findViewById(R.id.grid)
+        zoneChip = findViewById(R.id.zone)
+        zoneChip.setOnClickListener { pickZone() }
+        updateZoneChip()
 
         adapter = AppAdapter()
         grid.layoutManager = GridLayoutManager(this, 5)
@@ -149,11 +154,36 @@ class MainActivity : Activity() {
         val next = PrayerLogic.next(days, now)
         nextText.text = when {
             next != null -> "Seterusnya: ${next.prayer.label} ${next.at.toLocalTime().format(clockFmt)}" +
-                    " · dalam ${PrayerLogic.countdown(now, next.at)}"
+                    " · dalam ${PrayerLogic.countdown(now, next.at)} · ${Zones.find(prayers.zone)?.areas ?: ""}"
             days.isEmpty() -> "Menunggu sambungan internet untuk waktu solat JAKIM…"
             else -> ""
         }
         highlight(next?.takeIf { it.at.toLocalDate() == today }?.prayer?.key)
+    }
+
+    /** Pilih lokasi (zon JAKIM) guna remote. */
+    private fun pickZone() {
+        val all = Zones.ALL
+        val labels = all.map { "${it.code} · ${it.state} — ${it.areas}" }.toTypedArray()
+        val current = all.indexOfFirst { it.code == prayers.zone }
+        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("Pilih lokasi waktu solat")
+            .setSingleChoiceItems(labels, current) { dlg, which ->
+                prayers.zone = all[which].code
+                days = prayers.cached()
+                shownDate = null
+                lastTry = 0L          // terus muat turun zon baru
+                updateZoneChip()
+                refreshClockAndPrayers()
+                dlg.dismiss()
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
+    private fun updateZoneChip() {
+        val z = Zones.find(prayers.zone)
+        zoneChip.text = "\uD83D\uDCCD ${z?.state ?: ""} · ${prayers.zone}"
     }
 
     private fun buildPrayerRow(day: PrayerDay?) {
