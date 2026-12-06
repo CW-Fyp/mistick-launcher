@@ -54,6 +54,7 @@ jobs:
             adb shell wm density 320
             adb install -r ci-out/mistick-launcher.apk
             adb logcat -c
+            adb shell input keyevent KEYCODE_DPAD_DOWN
             adb shell am start -n com.emran.mistick/.MainActivity
             sleep 45
             adb exec-out screencap -p > ci-out/home.png
