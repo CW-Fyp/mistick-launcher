@@ -129,9 +129,11 @@ class MainActivity : Activity() {
         val today = now.toLocalDate()
         clock.text = now.format(clockFmt)
 
-        // Cuba muat turun bila perlu; jika gagal, cuba semula selepas 5 minit (bukan setiap saat)
+        // Cuba muat turun bila perlu. Jika gagal: cuba semula 30 saat (tiada data langsung,
+        // cth. TV baru hidup & Wi-Fi belum sambung) atau 5 minit (ada cache).
         val sinceTry = System.currentTimeMillis() - lastTry
-        if (!fetching && sinceTry > 5 * 60_000L && prayers.needsRefresh(days, today)) {
+        val wait = if (days.isEmpty()) 30_000L else 5 * 60_000L
+        if (!fetching && sinceTry > wait && prayers.needsRefresh(days, today)) {
             fetching = true
             lastTry = System.currentTimeMillis()
             io.execute {

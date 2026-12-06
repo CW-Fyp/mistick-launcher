@@ -1,6 +1,7 @@
 package com.emran.mistick
 
 import android.content.Context
+import android.util.Log
 import java.net.HttpURLConnection
 import java.net.URL
 import java.time.LocalDate
@@ -46,6 +47,7 @@ class PrayerRepository(context: Context) {
             ?: get(URL_BACKUP + z)?.let { try { PrayerLogic.fromWaktuSolatApp(it) } catch (e: Exception) { null } }
                 ?.takeIf { valid(it) }
             ?: return false
+        Log.i("Mistick", "Waktu solat $z dikemas kini")
         prefs.edit()
             .putString("json_$z", body)
             .putLong("time_$z", System.currentTimeMillis())
@@ -63,9 +65,10 @@ class PrayerRepository(context: Context) {
                 readTimeout = 15_000
                 setRequestProperty("User-Agent", "MistickLauncher/1.0 (Android TV)")
             }
-            if (conn.responseCode != 200) null
+            if (conn.responseCode != 200) { Log.w("Mistick", "HTTP ${conn.responseCode}: $url"); null }
             else conn.inputStream.bufferedReader().use { it.readText() }
         } catch (e: Exception) {
+            Log.w("Mistick", "GET gagal: $url", e)
             null
         } finally {
             conn?.disconnect()
