@@ -1,0 +1,9 @@
+<resources>
+    <color name="bg_top">#0F1B2D</color>
+    <color name="bg_bottom">#05080F</color>
+    <color name="text">#F2F5FA</color>
+    <color name="muted">#93A1B8</color>
+    <color name="accent">#2FC4A8</color>
+    <color name="card">#1A2640</color>
+    <color name="card_line">#26344F</color>
+</resources>
