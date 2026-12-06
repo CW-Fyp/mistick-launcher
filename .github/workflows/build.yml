@@ -49,9 +49,8 @@ jobs:
           arch: x86
           target: default
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -timezone Asia/Kuala_Lumpur
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -timezone Asia/Kuala_Lumpur -skin 1920x1080
           script: |
-            adb shell wm size 1080x1920
             adb shell wm density 320
             adb install -r ci-out/mistick-launcher.apk
             adb logcat -c
