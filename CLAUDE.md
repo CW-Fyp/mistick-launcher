@@ -36,8 +36,13 @@ SETUP.md               Panduan pasang guna phone (Bugjaeger), buang Home/sponsor
 - YouTube: ReVanced tak sesuai untuk TV → guna **SmartTube** (dari GitHub rasmi yuliskov/SmartTube), tidak dibundel.
 - Iklan stok dibuang dengan ADB dari phone (`pm disable-user` tvlauncher + tvrecommendations) — lihat SETUP.md.
 
+## Status peranti (6 Dis 2026)
+- Dipasang & berjalan di Mi TV Stick sebenar; jadi Home lalai (screenshots/selepas-mi-tv-stick-sebenar.jpg).
+- Dimatikan via Bugjaeger: com.google.android.tvlauncher, com.google.android.tvrecommendations, com.mitv.tvhome.michannel.
+- Home asal Xiaomi (com.mitv.tvhome.atv) BUKAN Home aktif — biarkan.
+- Belum: com.xiaomi.statistic (had sesi Bugjaeger). Xiaomi TV+ (com.mitv.tvhome.mitvplus): tunggu keputusan EMRAN.
+- Jangan matikan: mitv.service, updateservice, videoplayer, partnersetup, partnercustomizer, wfdsinkhelperservice.
+
 ## Isu tertunggak
-- Belum diuji pada Mi TV Stick sebenar (hanya emulator Android 10).
-- Pakej iklan khusus Xiaomi (cth. Xiaomi TV+) belum dikenal pasti — tunggu output `pm list packages` dari EMRAN.
 - Hari terakhir bulan selepas Isyak: "solat seterusnya" kosong sehingga data bulan baru dimuat turun.
 - Keystore dalam repo public: sesiapa boleh tandatangan APK dengan kunci sama (risiko rendah untuk kegunaan peribadi).
